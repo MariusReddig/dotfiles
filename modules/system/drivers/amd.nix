@@ -17,6 +17,9 @@
       # for Wayland
       services.xserver.enable = true;
       services.xserver.videoDrivers = [ "amdgpu" ];
+      # xserver.nix unconditionally throws xterm into environment.systemPackages
+      # whenever xserver is enabled; unused under Hyprland (kitty is the terminal).
+      services.xserver.excludePackages = [ pkgs.xterm ];
 
       hardware = {
         graphics = {
