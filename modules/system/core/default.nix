@@ -34,6 +34,10 @@
         wget
         git
         bash
+        # Electron apps (legcord, signal-desktop, ...) dlopen this at runtime
+        # to register their tray icon as a StatusNotifierItem; without it in
+        # the ld cache they silently fail to create a tray icon at all.
+        libayatana-appindicator
       ];
     };
 }

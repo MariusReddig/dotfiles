@@ -30,8 +30,12 @@ PanelWindow {
     readonly property bool wantsKeyboard: focusedScreen && !BarState.automatic
         && Config.interactiveModes.includes(wanted)
 
-    // launcher/wallpapers are the only views you actually type into.
-    readonly property bool wantsGrab: wantsKeyboard && (wanted === "launcher" || wanted === "wallpapers")
+    // Any interactive view needs the same acquire/release treatment — not just
+    // launcher/wallpapers — otherwise Esc/Tab (Pill.qml) and in-view key handling
+    // (MediaView, the NetworkPanel password field, …) only work after a manual
+    // click grants OnDemand focus, and keyboard focus then gets stuck on this
+    // surface instead of restoring to the previously active window.
+    readonly property bool wantsGrab: wantsKeyboard
 
     readonly property bool catchClicks: Config.closeOnOutsideClick
         && BarState.shown && !BarState.automatic
@@ -49,7 +53,7 @@ PanelWindow {
     // focus stuck on nothing once released (global keybinds still worked,
     // since those bypass window focus entirely, but typed characters didn't
     // reach any app until you clicked away and back). HyprlandFocusGrab below
-    // handles the launcher/wallpapers case properly instead.
+    // handles every interactive state properly instead.
     WlrLayershell.keyboardFocus: wantsKeyboard ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
     mask: Region {
@@ -60,8 +64,8 @@ PanelWindow {
         ]
     }
 
-    // Hyprland's own focus-grab extension: acquires keyboard focus for launcher/
-    // wallpapers and — unlike WlrKeyboardFocus.Exclusive on this surface —
+    // Hyprland's own focus-grab extension: acquires keyboard focus for every
+    // interactive state and — unlike WlrKeyboardFocus.Exclusive on this surface —
     // correctly restores it to the previously active window on release.
     HyprlandFocusGrab {
         windows: [win]
@@ -86,9 +90,13 @@ PanelWindow {
     }
 
     // ── top edge → reveal ───────────────────────────────────────
+    // Centred, and only as wide as the pill area itself — not the full
+    // monitor width — so hovering a fullscreen window's own top edge
+    // (title bar / corner controls) doesn't pop the bar open.
     Item {
         id: edge
-        width: Config.revealOnEdge && !BarState.shown ? parent.width : 0
+        anchors.horizontalCenter: parent.horizontalCenter
+        width: Config.revealOnEdge && !BarState.shown ? Config.revealWidth : 0
         height: Config.revealEdge
 
         HoverHandler {
@@ -109,6 +117,12 @@ PanelWindow {
         panel: win
         active: win.focusedScreen
         anchors.horizontalCenter: parent.horizontalCenter
+        // Only the active (focused-monitor) pill drives BarState.hovered. Without
+        // onActiveChanged, a pill that loses focus while still physically hovered
+        // never fires onHoveredChanged again (the mouse hasn't moved), leaving
+        // BarState.hovered stuck true forever — which blocks the idle auto-hide
+        // timer (armIdle()'s `!hovered` check) on every state from then on.
+        onActiveChanged: BarState.hovered = active && hovered
         onHoveredChanged: if (active) BarState.hovered = hovered
     }
 }

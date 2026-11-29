@@ -109,6 +109,12 @@ Singleton {
             break;
         case "open":
             mode = target;
+            // Whatever is opening is a fresh view — any `hold` left behind by
+            // the view we just left (e.g. tray's expanded quick-settings panel,
+            // bound via a QML Binding that doesn't necessarily unwind the moment
+            // its view is torn down) must not suppress auto-hide here. The new
+            // view re-asserts hold itself if it needs to.
+            hold = false;
             armIdle();
             break;
         case "dissolving":

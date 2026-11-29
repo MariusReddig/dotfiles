@@ -43,6 +43,28 @@ Singleton {
     readonly property bool toastOnNotification: true  // pop a toast when the bar is hidden
     readonly property bool scrollCycles: true         // mouse wheel on the pill cycles states
     readonly property int launcherRows: 8             // visible rows; the list scrolls beyond that
+    // Desktop-entry ids (the .desktop filename minus the extension) to never
+    // show in the launcher — CLI/tooling wrappers and config-only utilities
+    // that have a .desktop file but aren't something you'd "launch" from here.
+    // Find an id with: basename $(readlink -f ~/.nix-profile/share/applications/*.desktop) .desktop
+    readonly property var launcherHidden: [
+        "nvim", "vim", "gvim", "qt5ct", "qt6ct"
+    ]
+    // Browse mode (empty search) groups apps by their first matching freedesktop
+    // category below, in this order; anything matching none lands in "Other".
+    // LibreOffice's components, for example, all declare "Office" and cluster
+    // together automatically — no per-app bookkeeping needed.
+    readonly property var launcherCategories: [
+        "Office", "Graphics", "AudioVideo", "Video", "Audio", "Network",
+        "Development", "Game", "Education", "Science", "System", "Settings", "Utility"
+    ]
+    readonly property string launcherOtherCategory: "Other"
+    // Most-used apps shown in their own section above the categories. 0 disables it.
+    readonly property int launcherSuggestedCount: 4
+    // How much a frecency score of 1.0 (used ~daily) is worth, in the same units
+    // as Fuzzy's match score — lets usage nudge search ranking without
+    // overriding an actually-better text match.
+    readonly property real launcherUsageWeight: 20
     readonly property int wallpaperRows: 3            // visible grid rows; the grid scrolls beyond that
 
     // ── top-edge reveal ─────────────────────────────────────────
@@ -50,6 +72,11 @@ Singleton {
     readonly property string revealMode: "workspaces" // state shown when the mouse hits the top edge
     readonly property int revealDelay: 150            // ms the mouse must rest at the edge
     readonly property int revealEdge: 2               // height of the trigger strip in px
+    // Width of the trigger strip, centred on screen — only the area the pill
+    // actually occupies, not the full monitor width. Keeps fullscreen windows'
+    // own top edge (title bar, window controls near the corners) from
+    // accidentally revealing the bar.
+    readonly property int revealWidth: 420
 
     // ── wallpapers ──────────────────
     readonly property string wallpaperDir: Quickshell.env("HOME") + "/Pictures/Wallpapers"

@@ -19,7 +19,7 @@ ShellRoot {
     }
 
     // Start the notification daemon, network monitor and wallpaper restore at startup.
-    Component.onCompleted: { Notifs.count; Network.online; Wallpapers.current; }
+    Component.onCompleted: { Notifs.count; Network.online; Wallpapers.current; AppUsage.stats; }
 
     // ── Hyprland global shortcuts ───────────────────────────────
     //   bind = SUPER, C, global, quickshell:bar-status   (see README)

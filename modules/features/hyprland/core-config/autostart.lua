@@ -16,6 +16,4 @@ hl.on("config.reloaded", function()
   -- Interface
   hl.exec_cmd("chwp -r")
   -- hl.exec_cmd("pkill waybar; waybar")
-  hl.exec_cmd("pkill blueman-applet; blueman-applet")
-  hl.exec_cmd("pkill nm-applet; nm-applet")
 end)
