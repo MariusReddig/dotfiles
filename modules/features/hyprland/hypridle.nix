@@ -10,18 +10,18 @@
 
       # Dim the backlight shortly before locking, so the drop to the lock screen isn't abrupt.
       listener {
-          timeout = 540                                 # 9min
+          timeout = 300                                 # 5min
           on-timeout = brightnessctl -s set 10%
           on-resume = brightnessctl -r
       }
 
       listener {
-          timeout = 600                                 # 10min
+          timeout = 540                                 # 9min
           on-timeout = loginctl lock-session            # lock screen when timeout has passed
       }
 
       listener {
-          timeout = 900                                 # 15min
+          timeout = 600                                 # 10min
           on-timeout = hyprctl dispatch dpms off        # screen off when timeout has passed
           on-resume = hyprctl dispatch dpms on          # screen on when activity is detected after timeout has fired
       }
