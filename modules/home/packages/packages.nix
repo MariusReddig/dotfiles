@@ -104,11 +104,22 @@
         name = "Signal";
         exec = "signal-desktop --disable-features=WaylandFractionalScaleV1 %U";
         icon = "signal-desktop";
+        categories = [
+          "Network"
+          "InstantMessaging"
+          "Chat"
+        ];
       };
       legcord = {
         name = "Legcord";
         exec = "legcord --disable-features=WaylandFractionalScaleV1 %U";
         icon = "legcord";
+        categories = [
+          "Network"
+          "InstantMessaging"
+          "Chat"
+        ];
+
       };
     };
   };

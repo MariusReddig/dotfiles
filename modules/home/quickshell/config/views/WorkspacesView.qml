@@ -13,8 +13,8 @@ Row {
     spacing: 6
 
     readonly property var workspaces: Hyprland.workspaces.values
-        .filter(w => w.id > 0)               // skip special workspaces
-        .sort((a, b) => a.id - b.id)
+        .slice()
+        .sort((a, b) => (a.id > 0 ? a.id : 1e9 - a.id) - (b.id > 0 ? b.id : 1e9 - b.id))
 
     Repeater {
         model: root.workspaces
@@ -23,7 +23,7 @@ Row {
             id: ws
             required property var modelData
             readonly property bool focused: Hyprland.focusedWorkspace === modelData
-            readonly property bool occupied: (modelData.toplevels?.values?.length ?? 0) > 0
+            readonly property bool occupied: (modelData.toplevels?.values?.filter(t => t.title !== "wine-sni-bridge").length ?? 0) > 0
 
             width: focused ? 44 : 24
             height: 24
@@ -40,7 +40,7 @@ Row {
 
             Text {
                 anchors.centerIn: parent
-                text: ws.modelData.name
+                text: ws.modelData.id > 0 ? ws.modelData.name : ws.modelData.name.replace("special:", "")
                 color: ws.focused ? Config.bg : ws.occupied ? Config.text : Config.subtext
                 font.family: Config.font
                 font.pixelSize: 12
@@ -50,9 +50,12 @@ Row {
             MouseArea {
                 anchors.fill: parent
                 cursorShape: Qt.PointingHandCursor
-                onClicked: Hyprland.dispatch(Config.hyprlandLua
-                    ? `hl.dsp.focus({ workspace = ${ws.modelData.id} })`
-                    : `workspace ${ws.modelData.id}`)
+                onClicked: {
+                    const target = ws.modelData.id > 0 ? ws.modelData.id : ws.modelData.name;
+                    Hyprland.dispatch(Config.hyprlandLua
+                        ? `hl.dsp.focus({ workspace = "${target}" })`
+                        : `workspace ${target}`);
+                }
             }
         }
     }
