@@ -13,3 +13,15 @@ hl.workspace_rule({
     default = true,
     persistent = true,
 })
+
+hl.window_rule({
+    match = { class = "wine-sni-bridge" },
+    workspace = "1 silent",
+    float = true,
+    no_focus = true,
+    opacity = "0.0",
+    border_size = false,
+    no_shadow = true,
+    no_blur = true,
+    no_anim = true,
+})

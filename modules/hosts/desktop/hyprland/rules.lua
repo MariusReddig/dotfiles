@@ -39,6 +39,7 @@ hl.window_rule({
 
 hl.window_rule({
   match = { class = "wine-sni-bridge" },
+  workspace = "1 silent",
   float = true,
   no_focus = true,
   opacity = "0.0",
