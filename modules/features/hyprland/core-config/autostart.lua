@@ -1,7 +1,7 @@
 hl.on("hyprland.start", function()
   -- Core stuff
-  hl.exec_cmd("/usr/lib/polkit-gnome-polkit-gnome-authentication-agent-1")
   hl.exec_cmd("start-xdg-desktop-portal")
+  hl.exec_cmd("/usr/lib/polkit-gnome-polkit-gnome-authentication-agent-1")
   hl.exec_cmd("wl-paste --watch cliphist store")
   hl.exec_cmd("hypridle") -- idle timeouts + listens for the lock-session signal that triggers hyprlock
   -- Audio
@@ -15,5 +15,4 @@ hl.on("config.reloaded", function()
   -- Workspace
   -- Interface
   hl.exec_cmd("chwp -r")
-  -- hl.exec_cmd("pkill waybar; waybar")
 end)

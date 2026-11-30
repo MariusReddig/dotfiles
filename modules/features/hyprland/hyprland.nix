@@ -72,26 +72,23 @@
 
       home.packages = [
         (pkgs.writeShellScriptBin "start-xdg-desktop-portal" ''
-          sleep 1
-
-          # Stop portal services first
-          systemctl --user stop xdg-desktop-portal-hyprland
-          systemctl --user stop xdg-desktop-portal-gtk
-          systemctl --user stop xdg-desktop-portal
-
-          # Kill any remaining processes
-          ${pkgs.killall}/bin/killall xdg-desktop-portal-hyprland
-          ${pkgs.killall}/bin/killall xdg-desktop-portal-gtk
-          ${pkgs.killall}/bin/killall xdg-desktop-portal
-
-          # Start the correct portals
-          ${pkgs.xdg-desktop-portal-hyprland}/libexec/xdg-desktop-portal-hyprland &
-          ${pkgs.xdg-desktop-portal-gtk}/libexec/xdg-desktop-portal-gtk &
-          sleep 2
-          ${pkgs.xdg-desktop-portal}/libexec/xdg-desktop-portal &
-
+          # xdg-desktop-portal gets dbus-activated (by polkit, a panel applet,
+          # etc.) before Hyprland's DISPLAY/WAYLAND_DISPLAY/GDK_BACKEND reach
+          # systemd's user environment. xdg-desktop-portal-gtk then tries the
+          # X11 backend with no DISPLAY set, crashes 5x in under a second and
+          # hits start-limit-hit - permanently dead for the session. Since
+          # nothing pins per-interface backends, the dispatcher falls back to
+          # gtk for everything, including the Settings portal (color-scheme),
+          # so losing it is why portal dialogs and LibreOffice render light.
+          # Export the real environment first, then reset+restart through
+          # systemd (not orphaned background binaries) so they're supervised
+          # and recover cleanly on every login.
           dbus-update-activation-environment --systemd --all
-          systemctl --user import-environment QT_QPA_PLATFORMTHEME
+
+          for unit in xdg-desktop-portal-gtk xdg-desktop-portal-hyprland xdg-desktop-portal; do
+            systemctl --user reset-failed "$unit.service" 2>/dev/null
+            systemctl --user restart "$unit.service"
+          done
         '')
       ];
     }
