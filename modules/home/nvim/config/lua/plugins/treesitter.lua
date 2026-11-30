@@ -12,6 +12,7 @@ require("nvim-treesitter").install({
   "yaml",
   "vim",
   "norg",
+  "java",
 })
 
 vim.api.nvim_create_autocmd("FileType", {
@@ -28,6 +29,7 @@ vim.api.nvim_create_autocmd("FileType", {
     "yaml",
     "vim",
     "norg",
+    "java",
   },
   callback = function(args)
     vim.treesitter.start(args.buf)

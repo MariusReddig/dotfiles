@@ -25,7 +25,8 @@ conform.setup({
         jsonc = { "prettier" },
         markdown = { "prettier" },
         yaml = { "prettier" },
-        java = { "clang-format" },
+        -- No dedicated Java formatter configured; falls back to the jdtls
+        -- LSP formatter via `lsp_fallback = true` above.
         sql = { "sqlfluff" },
     },
 

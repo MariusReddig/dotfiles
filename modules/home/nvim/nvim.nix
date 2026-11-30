@@ -40,7 +40,9 @@
 
           #lsp
           nodejs
-          rustup
+          cargo
+          rustc
+          rust-analyzer
           nil
           clang-tools
           lua-language-server
@@ -58,6 +60,7 @@
           selene
           codespell
           cppcheck
+          clippy
           rstcheck
           commitlint
           statix
@@ -101,6 +104,7 @@
                 tree-sitter-norg
                 tree-sitter-norg-meta
                 tree-sitter-qmljs
+                tree-sitter-java
               ]
             ))
             tokyonight-nvim

@@ -170,11 +170,64 @@ vim.lsp.config("clangd", {
   },
 })
 
+-- Rust
+vim.lsp.config("rust_analyzer", {
+  cmd = { "rust-analyzer" },
+  filetypes = { "rust" },
+  capabilities = capabilities,
+  on_attach = function(client, bufnr)
+    on_attach(client, bufnr)
+    if is_code_file(bufnr) then
+      vim.lsp.inlay_hint.enable(true)
+    end
+  end,
+  settings = {
+    ["rust-analyzer"] = {
+      check = { command = "clippy" },
+    },
+  },
+})
+
 -- Java
+-- NOTE: no `cmd` override here on purpose: nvim-lspconfig's bundled jdtls
+-- default (lsp/jdtls.lua) provides a `cmd` function that gives every project
+-- root its own `-data` workspace dir. Overriding `cmd` with a plain table
+-- would clobber that function and make all Java projects share one jdtls
+-- workspace (stale-cache footgun).
 vim.lsp.config("jdtls", {
-  cmd = { "jdtls" },
   filetypes = { "java" },
   capabilities = capabilities,
+  -- Root = nearest ancestor containing `src/main/java`, not the nearest
+  -- `.git`. This repo holds multiple per-task subfolders (e.g. mastermind/)
+  -- under one top-level .git, so git-based root detection picks the repo
+  -- root instead of the task folder and breaks `sourcePaths` below.
+  root_dir = function(bufnr, on_dir)
+    local fname = vim.api.nvim_buf_get_name(bufnr)
+    local root = vim.fs.root(fname, function(name, path)
+      return name == "src" and vim.uv.fs_stat(vim.fs.joinpath(path, "src", "main", "java")) ~= nil
+    end)
+    on_dir(root)
+  end,
+  settings = {
+    java = {
+      configuration = {
+        updateBuildConfiguration = "automatic",
+      },
+      project = {
+        -- Picks up jars sitting in the project (e.g. org.sat4j.core.jar)
+        -- for projects with no Maven/Gradle build file.
+        referencedLibraries = {
+          "**/*.jar",
+        },
+        -- Projects with no pom.xml/build.gradle can't be auto-detected;
+        -- without this jdtls guesses the source root per-file and gets it
+        -- wrong whenever a directory mixes multiple packages.
+        sourcePaths = {
+          "src/main/java",
+        },
+      },
+    },
+  },
   on_attach = function(client, bufnr)
     on_attach(client, bufnr)
     vim.api.nvim_buf_set_option(bufnr, "omnifunc", "v:lua.vim.lsp.omnifunc")
@@ -193,4 +246,5 @@ vim.lsp.config("jdtls", {
 vim.lsp.enable("lua_ls")
 vim.lsp.enable("nil_ls")
 vim.lsp.enable("clangd")
+vim.lsp.enable("rust_analyzer")
 vim.lsp.enable("jdtls")
