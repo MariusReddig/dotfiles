@@ -10,7 +10,4 @@ local mainMod = "MOD3"
 -- hl.bind(mainMod .. " + SHIFT + 3", hl.dsp.window.move({ workspace = "1" }))
 
 -- hl.bind(mainMod .. " + SHIFT + SPACE", hl.dsp.exec_cmd("pkill fuzzel ; fuzzel"))
-hl.unbind(mainMod .. " + SHIFT + E")
-hl.bind(mainMod .. " + SHIFT + E", hl.dsp.exec_cmd("GTK_THEME=Adwaita:dark thunar"))
-
 -- Quickshell binds come from modules/home/quickshell/hyprland.lua

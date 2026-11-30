@@ -46,9 +46,24 @@
       gtk = {
         enable = true;
         colorScheme = "dark";
+        # Pin the theme name itself, not just colorScheme: a leftover dconf
+        # gtk-theme value from a prior config (e.g. one naming a theme that's
+        # no longer installed) makes GTK3 fall back to an unstyled engine and
+        # makes libadwaita (GTK4) refuse to apply the color-scheme CSS vars
+        # at all - so colors.css below never gets a chance to render.
+        theme.name = "Adwaita";
         gtk3.extraCss = ''@import url("colors.css");'';
         gtk4.extraCss = ''@import url("colors.css");'';
       };
+
+      # home-manager only ever exports GTK_THEME via hm-session-vars.sh
+      # (shell-sourced), unlike QT_QPA_PLATFORMTHEME which it also pushes
+      # into systemd.user.sessionVariables. Anything Hyprland execs directly
+      # (keybinds, .desktop launches, dbus-activated services like
+      # xdg-desktop-portal-gtk) never sources a shell profile, so GTK_THEME
+      # was missing there and those apps fell back to light Adwaita - mirror
+      # the qt module's approach here too.
+      systemd.user.sessionVariables.GTK_THEME = "Adwaita:dark";
     }
   );
 }

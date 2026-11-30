@@ -141,7 +141,10 @@ Singleton {
         batteryAlert: String.fromCodePoint(0xF0083),
         plug: String.fromCodePoint(0xF06A5),
         idleInhibit: String.fromCodePoint(0xF0176),    // md-coffee
-        idleInhibitOff: String.fromCodePoint(0xF06CA)  // md-coffee_outline
+        idleInhibitOff: String.fromCodePoint(0xF06CA), // md-coffee_outline
+        themeDark: String.fromCodePoint(0xF0594),      // md-weather_night
+        themeLight: String.fromCodePoint(0xF0599),     // md-weather_sunny
+        themeAuto: String.fromCodePoint(0xF00E1)       // md-brightness_auto
     })
 
     // ── system status ───────────────────────────────────────────

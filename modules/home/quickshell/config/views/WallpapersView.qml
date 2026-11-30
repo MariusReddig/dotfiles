@@ -97,6 +97,33 @@ FocusScope {
             }
         }
 
+        // Dark / light / auto - which palette wallust generates for whichever
+        // wallpaper is applied. Switching mode here re-themes the wallpaper
+        // that's currently active, without needing to re-pick it.
+        Row {
+            anchors.horizontalCenter: parent.horizontalCenter
+            spacing: 4
+
+            QuickIcon {
+                glyph: Config.glyphs.themeDark
+                tooltip: "Dark"
+                selected: ThemeMode.mode === "dark"
+                onClicked: ThemeMode.setMode("dark", Wallpapers.current)
+            }
+            QuickIcon {
+                glyph: Config.glyphs.themeLight
+                tooltip: "Light"
+                selected: ThemeMode.mode === "light"
+                onClicked: ThemeMode.setMode("light", Wallpapers.current)
+            }
+            QuickIcon {
+                glyph: Config.glyphs.themeAuto
+                tooltip: "Auto"
+                selected: ThemeMode.mode === "auto"
+                onClicked: ThemeMode.setMode("auto", Wallpapers.current)
+            }
+        }
+
         Text {
             visible: root.results.length === 0
             width: root.w

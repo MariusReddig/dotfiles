@@ -131,6 +131,67 @@ Row {
         subtitle: Battery.statusText
     }
 
+    // ── theme mode ── (own widget: clicking cycles dark → light → auto)
+    Divider {}
+
+    // A fixed-size Item, not a Row: the tooltip below floats on top instead
+    // of adding to the layout, so it can't feed back into its own hover
+    // state (see the comment on the tooltip Rectangle).
+    Item {
+        id: themeItem
+        anchors.verticalCenter: parent.verticalCenter
+        width: themeRing.width
+        height: themeRing.height
+
+        RingIcon {
+            id: themeRing
+            anchors.verticalCenter: parent.verticalCenter
+            scale: themeHover.hovered ? 1.1 : 1
+            Behavior on scale { NumberAnimation { duration: 120 } }
+            glyph: ThemeMode.mode === "dark" ? Config.glyphs.themeDark
+                 : ThemeMode.mode === "light" ? Config.glyphs.themeLight
+                 : Config.glyphs.themeAuto
+            value: 1
+            color: Config.accent
+
+            HoverHandler { id: themeHover }
+            MouseArea {
+                anchors.fill: parent
+                cursorShape: Qt.PointingHandCursor
+                onClicked: ThemeMode.cycle(Wallpapers.current)
+            }
+        }
+
+        // This row lives inside the pill, which resizes (and recenters) to
+        // fit its content - growing the Row on hover used to push the icon
+        // out from under the cursor, un-hovering it, which shrank the Row
+        // back, re-hovering it, forever. Overlapping the next widget instead
+        // of displacing it keeps themeItem's own size constant.
+        Rectangle {
+            visible: themeHover.hovered
+            anchors.left: themeRing.right
+            anchors.leftMargin: 6
+            anchors.verticalCenter: themeRing.verticalCenter
+            z: 10
+            radius: 6
+            color: Config.surface
+            border.color: Config.overlay
+            border.width: 1
+            width: tipLabel.implicitWidth + 12
+            height: tipLabel.implicitHeight + 6
+
+            Text {
+                id: tipLabel
+                anchors.centerIn: parent
+                text: (ThemeMode.mode === "dark" ? "Dark theme"
+                    : ThemeMode.mode === "light" ? "Light theme" : "Auto theme") + " · click to cycle"
+                color: Config.text
+                font.family: Config.font
+                font.pixelSize: 11
+            }
+        }
+    }
+
     // ── idle inhibit ── (own widget, not StatusItem: clicking performs an
     // action here instead of just revealing the label)
     Divider {}
