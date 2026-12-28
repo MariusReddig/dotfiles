@@ -56,10 +56,20 @@ in
             oh-my-posh
             superfile
             balatro
+            mhgurecomp
             hyprland
             quickshell
             desktop
           ];
+
+          programs.mhgurecomp = {
+            enable = true;
+            gameDataDir = "/run/media/${username}/sdb1/Switch-Games/Games/MHGU/extracted";
+            baseNsp = "/run/media/${username}/sdb1/Switch-Games/Games/MHGU/Monster Hunter Generations Ultimate (NSP)(Base Game) ROMSLAB.nsp";
+            updateNsp = "/run/media/${username}/sdb1/Switch-Games/Games/MHGU/Monster Hunter Generations Ultimate [0100770008DD8800][v262144].nsp";
+            keysFile = "/home/${username}/.local/share/eden/keys/prod.keys";
+            saveDir = "/run/media/${username}/sdb1/Switch-Games/Games/MHGU/Backup";
+          };
 
           home.stateVersion = "24.11"; # don't remove for compatibility
         };

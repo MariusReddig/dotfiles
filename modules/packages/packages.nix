@@ -10,6 +10,7 @@
         forge-mtg = pkgs.callPackage ./_pkgs/forge-mtg/forge-mtg.nix { };
         mpc-autofill = pkgs.callPackage ./_pkgs/mpc-autofill.nix { };
         judoshiai = pkgs.callPackage ./_pkgs/judoshiai/judoshiai.nix { };
+        mhgurecomp = pkgs.callPackage ./_pkgs/mhgurecomp/mhgurecomp.nix { };
       };
     };
 }
