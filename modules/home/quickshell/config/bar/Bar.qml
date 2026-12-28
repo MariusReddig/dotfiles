@@ -68,9 +68,30 @@ PanelWindow {
     // interactive state and — unlike WlrKeyboardFocus.Exclusive on this surface —
     // correctly restores it to the previously active window on release.
     HyprlandFocusGrab {
+        id: focusGrab
         windows: [win]
         active: win.wantsGrab
-        onCleared: if (win.wantsGrab) BarState.close()
+        // A tray item's context menu is its own popup surface — Hyprland hands
+        // it keyboard focus the moment it opens, which clears this grab even
+        // though the pill itself wasn't dismissed. `hold` (set by TrayView
+        // while such a menu is open) tells us this clear is routine, not a
+        // real dismissal, so don't close the bar out from under the menu.
+        onCleared: if (win.wantsGrab && !BarState.hold) BarState.close()
+    }
+
+    // Quickshell's grab drops its underlying Hyprland grab object the moment
+    // it clears, and the `active: win.wantsGrab` binding above has no reason
+    // to refire — `wantsGrab` never changed, we just chose not to close()
+    // above — so without this, keyboard focus is left nowhere once whatever
+    // took it (the tray menu) lets go: no window is grabbed, none is
+    // demanding focus, and typing anywhere needs a manual click first.
+    // Re-pushing the same binding forces one fresh evaluation, which is
+    // enough to make the grab ask Hyprland again.
+    Connections {
+        target: BarState
+        function onHoldChanged() {
+            if (!BarState.hold && win.wantsGrab) focusGrab.active = Qt.binding(() => win.wantsGrab);
+        }
     }
 
     // Toggled from the status view. Bound per-monitor since each Bar is its
@@ -114,7 +135,6 @@ PanelWindow {
 
     Pill {
         id: pill
-        panel: win
         active: win.focusedScreen
         anchors.horizontalCenter: parent.horizontalCenter
         // Only the active (focused-monitor) pill drives BarState.hovered. Without
@@ -124,5 +144,48 @@ PanelWindow {
         // timer (armIdle()'s `!hovered` check) on every state from then on.
         onActiveChanged: BarState.hovered = active && hovered
         onHoveredChanged: if (active) BarState.hovered = hovered
+    }
+
+    // ── hover tooltips ──────────────────────────────────────────
+    // A sibling of the pill, not a child of whatever row sets it: anything
+    // inside the pill is clipped to the pill's own (content-sized) bounds and
+    // painted under later siblings in that row, so a tooltip nested in there
+    // either gets cut off at the pill's edge or buried under the next icon
+    // instead of floating cleanly next to the one that owns it.
+    Rectangle {
+        id: tooltip
+        readonly property bool show: win.focusedScreen && BarState.tooltipAnchor !== null
+        readonly property point anchorPos: show
+            ? BarState.tooltipAnchor.mapToItem(pill.parent, BarState.tooltipAnchor.width + 6, BarState.tooltipAnchor.height / 2)
+            : Qt.point(0, 0)
+
+        visible: show
+        z: 10
+        x: anchorPos.x
+        y: anchorPos.y - height / 2
+        radius: 6
+        color: Config.surface
+        border.color: Config.overlay
+        border.width: 1
+        width: tipColumn.implicitWidth + 12
+        height: tipColumn.implicitHeight + 6
+
+        Column {
+            id: tipColumn
+            anchors.centerIn: parent
+            Text {
+                text: BarState.tooltipText
+                color: Config.text
+                font.family: Config.font
+                font.pixelSize: 11
+            }
+            Text {
+                visible: text !== ""
+                text: BarState.tooltipSubtext
+                color: Config.subtext
+                font.family: Config.font
+                font.pixelSize: 10
+            }
+        }
     }
 }

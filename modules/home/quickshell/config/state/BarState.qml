@@ -43,6 +43,14 @@ Singleton {
     // A view can hold the bar open (e.g. while a quick-settings panel is expanded).
     property bool hold: false
 
+    // A hover-only label floated next to whatever set it, drawn by Bar.qml
+    // outside the pill's own clip so it can't get cut off or painted over by
+    // later siblings. `tooltipAnchor` null hides it. Setting these never
+    // resizes the icon that owns them — see the comment above Pill's `clip`.
+    property Item tooltipAnchor: null
+    property string tooltipText: ""
+    property string tooltipSubtext: ""
+
     readonly property bool shown: phase !== "hidden" && phase !== "dissolving"
 
     // ── public API ──────────────────────────────────────────────
@@ -115,6 +123,10 @@ Singleton {
             // its view is torn down) must not suppress auto-hide here. The new
             // view re-asserts hold itself if it needs to.
             hold = false;
+            // Same deal for a tooltip anchor: the icon that set it is about to
+            // be torn down (view switch), so drop the reference now instead of
+            // risking a dangling Item once its view is gone.
+            tooltipAnchor = null;
             armIdle();
             break;
         case "dissolving":
@@ -123,6 +135,7 @@ Singleton {
         case "hidden":
             automatic = false;
             hold = false;
+            tooltipAnchor = null;
             mode = "";
             target = "";
             break;

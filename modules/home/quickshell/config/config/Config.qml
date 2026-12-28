@@ -130,6 +130,7 @@ Singleton {
         check: String.fromCodePoint(0xF012C),
         refresh: String.fromCodePoint(0xF0450),
         radar: String.fromCodePoint(0xF0437),
+        monitor: String.fromCodePoint(0xF0379), // md-monitor
         brightnessLow: String.fromCodePoint(0xF00DE),
         brightnessMid: String.fromCodePoint(0xF00DF),
         brightnessHigh: String.fromCodePoint(0xF00E0),

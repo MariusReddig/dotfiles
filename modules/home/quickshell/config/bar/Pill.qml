@@ -14,7 +14,6 @@ import "../views"
 Rectangle {
     id: pill
 
-    required property var panel
     property bool active: true
 
     readonly property string phase: active ? BarState.phase : "hidden"
@@ -120,7 +119,7 @@ Rectangle {
     Component { id: launcherView; LauncherView {} }
     Component { id: wallpapersView; WallpapersView {} }
     Component { id: mediaView; MediaView {} }
-    Component { id: trayView; TrayView { panel: pill.panel } }
+    Component { id: trayView; TrayView {} }
     Component { id: notificationsView; NotificationsView {} }
     Component { id: toastView; ToastView {} }
 }

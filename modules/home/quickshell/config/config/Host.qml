@@ -46,6 +46,7 @@ Singleton {
         wifi: true,            // Wi-Fi section in the network panel
         vpn: true,             // VPN section in the network panel
         bluetooth: true,       // bluetooth icon + panel in the tray view
+        monitors: true,        // per-display on/off icon + panel in the tray view
         appTray: true          // app tray icons (SystemTray) in the tray view
     })
 

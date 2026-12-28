@@ -17,15 +17,18 @@ import "tray"
 // [ expanded panel    ]   (click a quick icon)
 Column {
     id: root
-    required property var panel
     spacing: 8
 
-    property string expanded: ""      // "" | "network" | "bluetooth" | "volume" (audio panel)
+    property string expanded: ""      // "" | "network" | "bluetooth" | "volume" (audio panel) | "monitors"
+    property int openMenus: 0         // app-tray context menus currently displayed
 
     function toggle(name) { expanded = expanded === name ? "" : name; }
 
-    // Keep the bar open while a panel is expanded (no 5 s auto-hide mid-typing).
-    Binding { target: BarState; property: "hold"; value: root.expanded !== "" }
+    // Keep the bar open while a panel is expanded (no 5 s auto-hide mid-typing)
+    // or an app-tray context menu is up — otherwise the idle timer closes the
+    // pill (and the menu riding on top of it) the moment the mouse leaves the
+    // bar to go click a menu item.
+    Binding { target: BarState; property: "hold"; value: root.expanded !== "" || root.openMenus > 0 }
 
     // ── live state for the icons ────────────────────────────────
     readonly property var sink: Pipewire.defaultAudioSink
@@ -87,6 +90,14 @@ Column {
             }
         }
 
+        QuickIcon {
+            visible: Host.has("monitors") && Monitors.available
+            glyph: Config.glyphs.monitor
+            on: !Monitors.list.some(m => !m.dpmsOn)
+            selected: root.expanded === "monitors"
+            onClicked: root.toggle("monitors")
+        }
+
         Rectangle {
             visible: Host.has("appTray") && SystemTray.items.values.length > 0
             width: 1
@@ -113,6 +124,21 @@ Column {
                     source: slot.modelData.icon
                 }
 
+                // An explicit anchor (rather than item.display()) so opened/closed
+                // give us something to hold the bar open with — item.display() has
+                // no signal to bind to, so the menu it pops up used to get closed
+                // out from under you by the bar's own hover-driven idle timer.
+                QsMenuAnchor {
+                    id: menuAnchor
+                    menu: slot.modelData.menu
+                    anchor.item: slot
+                    anchor.edges: Edges.Bottom | Edges.Left
+                    anchor.gravity: Edges.Bottom | Edges.Right
+                    anchor.margins.top: 6
+                    onOpened: root.openMenus++
+                    onClosed: root.openMenus--
+                }
+
                 MouseArea {
                     id: area
                     anchors.fill: parent
@@ -126,8 +152,7 @@ Column {
                             item.secondaryActivate();
                         } else if (m.button === Qt.RightButton || item.onlyMenu) {
                             if (!item.hasMenu) return;
-                            const p = slot.mapToItem(null, 0, slot.height + 6);
-                            item.display(root.panel, p.x, p.y);
+                            menuAnchor.open();
                         } else {
                             item.activate();
                         }
@@ -168,10 +193,11 @@ Column {
         anchors.horizontalCenter: parent.horizontalCenter
         active: root.expanded !== ""
         visible: active
-        sourceComponent: ({ network: networkPanel, bluetooth: bluetoothPanel, volume: volumePanel })[root.expanded] ?? null
+        sourceComponent: ({ network: networkPanel, bluetooth: bluetoothPanel, volume: volumePanel, monitors: monitorsPanel })[root.expanded] ?? null
     }
 
     Component { id: networkPanel; NetworkPanel {} }
     Component { id: bluetoothPanel; BluetoothPanel {} }
     Component { id: volumePanel; AudioPanel {} }
+    Component { id: monitorsPanel; MonitorsPanel {} }
 }

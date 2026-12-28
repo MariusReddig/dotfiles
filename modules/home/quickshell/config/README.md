@@ -31,11 +31,13 @@ pillbar/
 │   └── tray/               panels that expand inside the tray view
 │       ├── NetworkPanel.qml
 │       ├── BluetoothPanel.qml
-│       └── AudioPanel.qml
+│       ├── AudioPanel.qml
+│       └── MonitorsPanel.qml
 ├── services/               system backends (singletons)
 │   ├── Battery.qml         UPower
 │   ├── Brightness.qml      brightnessctl
 │   ├── Network.qml         NetworkManager / nmcli (Wi-Fi, VPN)
+│   ├── Monitors.qml        hyprctl (per-display DPMS on/off)
 │   ├── Notifs.qml          notification daemon
 │   └── Wallpapers.qml      scan, apply, save + restore (awww)
 ├── components/             reusable UI pieces
@@ -73,8 +75,8 @@ One folder for every machine; `Host.qml` decides what each one shows.
 
 1. Map each hostname to a profile in `hosts` (run `hostname` to see yours).
 2. In `profiles`, list only what differs from `defaults`: `battery`,
-   `brightness`, `volume`, `network`, `wifi`, `vpn`, `bluetooth`, `appTray`,
-   and `states` (which states are cycled, in which order).
+   `brightness`, `volume`, `network`, `wifi`, `vpn`, `bluetooth`, `monitors`,
+   `appTray`, and `states` (which states are cycled, in which order).
 3. `PILLBAR_PROFILE=workstation qs -c pillbar` overrides the hostname lookup.
 
 The chosen profile is logged at start: `pillbar: host "…" → profile "…"`.
@@ -104,7 +106,7 @@ See `hyprland-pillbar.lua`; load it from `hyprland.lua` with
 | status | cycle, shortcut | time, date, network strength ring, battery ring (laptops) |
 | calendar | cycle, shortcut | month grid |
 | media | cycle, shortcut | MPRIS player controls |
-| tray | cycle, shortcut | network / Bluetooth / audio icons, volume + brightness sliders, app tray |
+| tray | cycle, shortcut | network / Bluetooth / audio / display icons, volume + brightness sliders, app tray |
 | notifications | cycle, shortcut | notification list |
 | launcher | shortcut only | fuzzy app search, scrollable |
 | wallpapers | shortcut or "Wallpapers" in the launcher | wallpaper grid |
@@ -122,6 +124,10 @@ See `hyprland-pillbar.lua`; load it from `hyprland.lua` with
 * **Tray:** the brightness slider only appears when brightnessctl finds a
   backlight (built-in laptop screens). Pick a specific one with
   `Config.backlightDevice`. External monitors over DDC aren't supported.
+* **Tray:** the display icon only appears with more than one monitor
+  connected. Toggling blanks a monitor via DPMS (`hyprctl dispatch dpms`) —
+  it never disables it from Hyprland's layout, so pinned workspaces stay put.
+  The monitor currently in use can't be turned off from its own panel.
 * **Wallpapers:** saved to `~/.local/state/pillbar/wallpaper` and re-applied at
   start unless awww already shows it. Needs `awww-daemon` running.
 * Workspace clicks use the Lua dispatcher (`hl.dsp.focus`); on an older
