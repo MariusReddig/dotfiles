@@ -105,7 +105,13 @@ end)
 hl.bind(mainMod .. " + D", hl.dsp.window.close())
 hl.bind(mainMod .. " + SHIFT + D", hl.dsp.window.kill())
 hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen())
-hl.bind(mainMod .. " + V", hl.dsp.window.float())
+-- The "center" window rule in rules.lua only fires when Hyprland evaluates
+-- rules at map time, so it never re-triggers when a tiled window is toggled
+-- floating later via this keybind. Center explicitly after the toggle.
+hl.bind(mainMod .. " + V", function()
+  hl.dispatch(hl.dsp.window.float())
+  hl.dispatch(hl.dsp.window.center())
+end)
 hl.bind(mainMod .. " + ALT + T", hl.dsp.window.float({ action = "unset" }))
 hl.bind(mainMod .. " + SHIFT + P", hl.dsp.window.pseudo())
 hl.bind(mainMod .. " + ALT + C", hl.dsp.window.center())
