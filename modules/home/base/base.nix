@@ -35,6 +35,9 @@
 
       # Let Home Manager install and manage itself.
       programs.home-manager.enable = true;
+
+      # Keep the pre-26.05 default (gtk4 following gtk.theme) now that it's opt-in.
+      gtk.gtk4.theme = config.gtk.theme;
     }
   );
 }

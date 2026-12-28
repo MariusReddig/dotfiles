@@ -1,11 +1,19 @@
 { inputs, moduleWithSystem, ... }:
 {
-  perSystem = {
-    _module.args = {
-      # Only set when evaluating with --impure from inside the repo, "" otherwise
-      flakeLocation = builtins.getEnv "PWD";
+  perSystem =
+    { system, ... }:
+    {
+      _module.args = {
+        # Only set when evaluating with --impure from inside the repo, "" otherwise
+        flakeLocation = builtins.getEnv "PWD";
+        # flake-parts' default perSystem `pkgs` has no config of its own (separate
+        # instance from the NixOS system's pkgs, which sets allowUnfree above).
+        pkgs = import inputs.nixpkgs {
+          inherit system;
+          config.allowUnfree = true;
+        };
+      };
     };
-  };
   flake.nixosModules.nix = moduleWithSystem (
     { flakeLocation, ... }:
     { username, lib, ... }:
