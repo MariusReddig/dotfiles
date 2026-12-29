@@ -1,17 +1,17 @@
 hl.gesture({
-    fingers = 3,
-    direction = "horizontal",
-    action = "workspace",
-})
-hl.gesture({
-    fingers = 2,
-    direction = "pinchout",
-    action = "fullscreen",
-    mode = "maximize",
+  fingers = 3,
+  direction = "horizontal",
+  action = "workspace",
 })
 hl.gesture({
   fingers = 3,
-  direction = "vertical",
+  direction = "up",
+  action = "fullscreen",
+  mode = "maximize",
+})
+hl.gesture({
+  fingers = 3,
+  direction = "down",
   action = "close"
 
 })
