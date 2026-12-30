@@ -57,7 +57,7 @@
         gh
         gh-notify
         hub
-        texlive.combined.scheme-basic
+        texliveSmall
         claude-code
 
         # # Streaming films and series

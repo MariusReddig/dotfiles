@@ -5,7 +5,7 @@
     {
       environment.systemPackages = with pkgs; [
         libsecret
-        gcr
+        gcr_4
         gnome-keyring
         seahorse
       ];
